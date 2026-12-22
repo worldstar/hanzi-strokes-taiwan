@@ -1,6 +1,7 @@
-"""AnimCJK 的台灣筆順，用全字庫的筆順（橫豎撇點折）核對，核對過的字和 included.txt 裡的字才輸出。
+"""AnimCJK 的台灣筆順，用全字庫的筆順（橫豎撇點折）核對，核對過的字才輸出；另外放 included.txt 的字，
+reordered.txt 的字先照全字庫重新排順序再放。
 
-用法：python3 -I build.py 下載資料夾 header.txt included.txt 輸出資料夾
+用法：python3 -I build.py 下載資料夾 header.txt included.txt reordered.txt 輸出資料夾
 
 全字庫只有「第幾筆是哪一種筆畫」，沒有形狀。所以先從全部的字學出每一種筆畫長什麼樣子（最近鄰，
 看的都是別的字），再看 AnimCJK 每一筆的樣子和全字庫寫的是不是同一種。
@@ -15,7 +16,7 @@ from collections import Counter
 
 import numpy as np
 
-SOURCE, HEADER, INCLUDED, OUT = sys.argv[1:5]
+SOURCE, HEADER, INCLUDED, REORDERED, OUT = sys.argv[1:6]
 KINDS = 5
 NEIGHBORS = 25
 #: 像這種筆畫的機率低於這個就是對不上；只有一筆對不上時，其他筆都要高於 SURE。
@@ -88,6 +89,30 @@ def agrees(likely, expected):
     return len(unlike) == 1 and np.delete(own, unlike).min(initial=1) >= SURE
 
 
+def reorder(likely, expected):
+    """把連續的一段筆畫移到別的位置，讓每一筆都和全字庫對得上；有好幾種排法時，選動得最少的（前後對調的筆畫最少）。"""
+    count, found = len(likely), {}
+    assert len(expected) == count
+    for start in range(count):
+        for end in range(start + 1, count + 1):
+            rest = [*range(start), *range(end, count)]
+            for at in range(len(rest) + 1):
+                order = (*rest[:at], *range(start, end), *rest[at:])
+                if likely[list(order), expected].min() >= UNLIKE:
+                    found[order] = sum(a > b for i, a in enumerate(order) for b in order[i + 1:])
+    fewest = min(found.values())
+    best = [order for order, moves in found.items() if moves == fewest]
+    assert len(best) == 1 and fewest > 0, best
+    return best[0]
+
+
+def listed(path, known):
+    with open(path, encoding="utf8") as file:
+        characters = {line.strip() for line in file if line.strip() and not line.startswith("#")}
+    assert characters <= known, f"{path} 有 AnimCJK 或全字庫沒有的字：{characters - known}"
+    return characters
+
+
 def main():
     cns, taiwan, mainland = load_cns(), load_strokes("graphicsZhHant.txt"), load_strokes("graphicsZhHans.txt")
     characters = [c for c in taiwan if c in cns]
@@ -123,17 +148,19 @@ def main():
     missed = [c for c in different if agrees(kinds(np.array([feature(s) for s in mainland[c]]), features, labels), cns[c])]
     print(f"餵大陸筆順（筆畫數相同、順序或方向不同的字）：抓到 {len(different) - len(missed)}/{len(different)}，沒抓到 {''.join(missed)}")
 
-    with open(INCLUDED, encoding="utf8") as file:
-        included = {line.strip() for line in file if line.strip() and not line.startswith("#")}
-    unknown = included - set(taiwan)
-    assert not unknown, f"included.txt 有 AnimCJK 沒有的字：{unknown}"
+    included, reordered = listed(INCLUDED, set(characters)), listed(REORDERED, set(characters))
+    assert not passed & (included | reordered) and not included & reordered
+    for c in sorted(reordered):
+        order = reorder(by_character[c], cns[c])
+        taiwan[c] = [taiwan[c][i] for i in order]
+        print(f"重新排 {c}：{' '.join(str(i + 1) for i in order)}")
     names = "橫豎撇點折"
     with open(f"{OUT}/conflicts.txt", "w", encoding="utf8") as file:
         file.write("# 沒通過核對的字：AnimCJK 的筆畫（照樣子認的）、全字庫的筆順、有沒有放進資料\n")
         for c in characters:
             if c not in passed:
-                file.write(f"{c}\t{''.join(names[k] for k in by_character[c].argmax(1))}\t{''.join(names[k] for k in cns[c])}\t{'放' if c in included else '不放'}\n")
-    kept = sorted(passed | included)
+                file.write(f"{c}\t{''.join(names[k] for k in by_character[c].argmax(1))}\t{''.join(names[k] for k in cns[c])}\t{'放' if c in included else '重新排' if c in reordered else '不放'}\n")
+    kept = sorted(passed | included | reordered)
     with open(HEADER, encoding="utf8") as file:
         header = file.read().replace("@DATE@", datetime.date.today().isoformat()).replace("@COUNT@", str(len(kept)))
     with open(f"{OUT}/HanziStrokes.txt", "w", encoding="utf8") as file:

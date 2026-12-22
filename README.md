@@ -1,8 +1,8 @@
-# Taiwan stroke order for 2,090 traditional Chinese characters
+# Taiwan stroke order for 2,082 traditional Chinese characters
 
-`HanziStrokes.txt` holds the centre line of every stroke, in the order and direction taught in Taiwan. It is a modified version of the Taiwan data in [AnimCJK](https://github.com/parsimonhi/animCJK), checked against Taiwan's CNS11643 全字庫.
+`HanziStrokes.txt` holds the centre line of every stroke, in the order and direction taught in Taiwan. It is a modified version of the Taiwan data in [AnimCJK](https://github.com/parsimonhi/animCJK), checked against Taiwan's CNS11643 全字庫 and corrected in 15 characters.
 
-國字的台灣筆順資料：2,090 個字，每一筆的中心線，照台灣的順序和方向。改編自 AnimCJK，並用全字庫核對。
+國字的台灣筆順資料：2,082 個字，每一筆的中心線，照台灣的順序和方向。改編自 AnimCJK，並用全字庫核對。
 
 ## License
 
@@ -42,6 +42,12 @@ Measured on 2026-12-22:
 
 **So passing does not prove a character is right.** The check cannot see two strokes of the same type in the wrong order (two 橫), or one stroke whose type is debatable (the first stroke of 比, 橫 or 撇). The order itself comes from AnimCJK's Taiwan data; the check only points out characters where the two sources clearly disagree.
 
-36 characters fail (來, 過, 房, 感 and others). They are included anyway, in AnimCJK's order, and are listed in `included.txt`. **Nobody has checked them one by one.** After a rebuild, `build/conflicts.txt` shows both orders.
+36 characters fail; `build/conflicts.txt` shows both orders. They were compared with the Ministry of Education's stroke order on 2026-12-22, for verification only (none of its data is here):
+
+- **13 are right** and are included as they are (`included.txt`). The two sources only name a stroke differently.
+- **15 have the wrong order in AnimCJK** (來, 過, 房, 感 and others). `build.py` puts their strokes in CNS11643's order (`reordered.txt`), and the result matches the Ministry's.
+- **8 are left out**: 聯藉徹緻 differ in other ways, and 关昇眞着 could not be compared.
+
+The 71 characters of the textbook pages used for testing were compared the same way and all match. The other characters that pass have not been compared one by one.
 
 Corrections are welcome as issues.

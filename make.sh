@@ -5,5 +5,5 @@ set -e
 DIR=${0:A:h}
 mkdir -p $DIR/build
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 VECLIB_MAXIMUM_THREADS=4
-nice -n 15 python3 -I $DIR/build.py $DIR/downloads $DIR/header.txt $DIR/included.txt $DIR/build
+nice -n 15 python3 -I $DIR/build.py $DIR/downloads $DIR/header.txt $DIR/included.txt $DIR/reordered.txt $DIR/build
 ls -l $DIR/build

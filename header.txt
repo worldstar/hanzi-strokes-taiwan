@@ -7,6 +7,7 @@
 # NO WARRANTY, to the extent permitted by applicable law.
 # Changes (@DATE@, by worldstar): kept only the stroke medians, dropped the outlines; flipped the y axis; changed the
 # file format; kept only CJK ideographs that are also in CNS11643 全字庫 (數位發展部, https://www.cns11643.gov.tw/,
-# 政府資料開放授權條款－第1版), whose stroke sequences were used to check the order. No stroke was redrawn or reordered.
+# 政府資料開放授權條款－第1版), whose stroke sequences were used to check the order; put the strokes of
+# 15 characters in the order of CNS11643 (reordered.txt); left out 8 characters. No stroke was redrawn.
 # This file and the script that makes it: https://github.com/worldstar/hanzi-strokes-taiwan
 # 格式：字=第一筆|第二筆|…，每一筆是「x y,x y,…」；格子 1024×1024，左上角是原點。@COUNT@ 個字。
