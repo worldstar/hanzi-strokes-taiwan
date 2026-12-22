@@ -1,7 +1,7 @@
 """AnimCJK 的台灣筆順，用全字庫的筆順（橫豎撇點折）核對，核對過的字才輸出；另外放 included.txt 的字，
-reordered.txt 的字先照全字庫重新排順序再放。
+reordered.txt 的字先照全字庫重新排順序再放，swapped.txt 的字對調指定的兩筆。
 
-用法：python3 -I build.py 下載資料夾 header.txt included.txt reordered.txt 輸出資料夾
+用法：python3 -I build.py 下載資料夾 header.txt included.txt reordered.txt swapped.txt 輸出資料夾
 
 全字庫只有「第幾筆是哪一種筆畫」，沒有形狀。所以先從全部的字學出每一種筆畫長什麼樣子（最近鄰，
 看的都是別的字），再看 AnimCJK 每一筆的樣子和全字庫寫的是不是同一種。
@@ -16,7 +16,7 @@ from collections import Counter
 
 import numpy as np
 
-SOURCE, HEADER, INCLUDED, REORDERED, OUT = sys.argv[1:6]
+SOURCE, HEADER, INCLUDED, REORDERED, SWAPPED, OUT = sys.argv[1:7]
 KINDS = 5
 NEIGHBORS = 25
 #: 像這種筆畫的機率低於這個就是對不上；只有一筆對不上時，其他筆都要高於 SURE。
@@ -154,6 +154,14 @@ def main():
         order = reorder(by_character[c], cns[c])
         taiwan[c] = [taiwan[c][i] for i in order]
         print(f"重新排 {c}：{' '.join(str(i + 1) for i in order)}")
+    with open(SWAPPED, encoding="utf8") as file:
+        for line in file:
+            if line.strip() and not line.startswith("#"):
+                c, first, second = line.split()
+                assert c in passed
+                i, j = int(first) - 1, int(second) - 1
+                taiwan[c][i], taiwan[c][j] = taiwan[c][j], taiwan[c][i]
+                print(f"對調 {c}：第 {first}、{second} 筆")
     names = "橫豎撇點折"
     with open(f"{OUT}/conflicts.txt", "w", encoding="utf8") as file:
         file.write("# 沒通過核對的字：AnimCJK 的筆畫（照樣子認的）、全字庫的筆順、有沒有放進資料\n")

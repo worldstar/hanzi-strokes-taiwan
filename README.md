@@ -1,6 +1,6 @@
 # Taiwan stroke order for 2,082 traditional Chinese characters
 
-`HanziStrokes.txt` holds the centre line of every stroke, in the order and direction taught in Taiwan. It is a modified version of the Taiwan data in [AnimCJK](https://github.com/parsimonhi/animCJK), checked against Taiwan's CNS11643 全字庫 and corrected in 15 characters.
+`HanziStrokes.txt` holds the centre line of every stroke, in the order and direction taught in Taiwan. It is a modified version of the Taiwan data in [AnimCJK](https://github.com/parsimonhi/animCJK), checked against Taiwan's CNS11643 全字庫 and corrected in 16 characters.
 
 國字的台灣筆順資料：2,082 個字，每一筆的中心線，照台灣的順序和方向。改編自 AnimCJK，並用全字庫核對。
 
@@ -48,6 +48,6 @@ Measured on 2026-12-22:
 - **15 have the wrong order in AnimCJK** (來, 過, 房, 感 and others). `build.py` puts their strokes in CNS11643's order (`reordered.txt`), and the result matches the Ministry's.
 - **8 are left out**: 聯藉徹緻 differ in other ways, and 关昇眞着 could not be compared.
 
-The 71 characters of the textbook pages used for testing were compared the same way and all match. The other characters that pass have not been compared one by one.
+The characters that pass were compared the same way. All 71 characters of the textbook pages used for testing match, and so do 1,822 of the others. **獻 was wrong**: 全字庫 calls both 捺 and 點 a 點, so the check cannot see which comes first. Its last two strokes are swapped (`swapped.txt`), as in AnimCJK's own 犬. 鹹 and 輛 differ from the reference but are right here, and 158 characters are not in the reference.
 
 Corrections are welcome as issues.
