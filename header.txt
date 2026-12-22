@@ -1,0 +1,12 @@
+# HanziStrokes：國字的台灣筆順（每一筆的中心線）。
+# This file is a modified version of "graphicsZhHant.txt" from AnimCJK, Copyright 2016-2026 FM&SH,
+# https://github.com/parsimonhi/animCJK, which is derived from the Make Me a Hanzi project
+# (https://github.com/skishore/makemeahanzi) and the Arphic PL KaitiM GB and Arphic PL KaitiM Big5 fonts,
+# Copyright (C) 1999 Arphic Technology Co., Ltd.
+# It is distributed under the ARPHIC PUBLIC LICENSE; see ARPHICPL.txt, distributed with this file.
+# NO WARRANTY, to the extent permitted by applicable law.
+# Changes (@DATE@, by worldstar): kept only the stroke medians, dropped the outlines; flipped the y axis; changed the
+# file format; kept only CJK ideographs that are also in CNS11643 全字庫 (數位發展部, https://www.cns11643.gov.tw/,
+# 政府資料開放授權條款－第1版), whose stroke sequences were used to check the order. No stroke was redrawn or reordered.
+# This file and the script that makes it: https://github.com/worldstar/hanzi-strokes-taiwan
+# 格式：字=第一筆|第二筆|…，每一筆是「x y,x y,…」；格子 1024×1024，左上角是原點。@COUNT@ 個字。
